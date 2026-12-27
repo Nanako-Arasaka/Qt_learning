@@ -1,0 +1,18 @@
+/* 普通按钮样式：绿色背景、白字、圆角 */
+QPushButton {
+    background-color: #4CAF50;
+    color: white;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 14px;
+}
+
+/* 鼠标悬停伪状态：稍亮一点的绿色 */
+QPushButton:hover {
+    background-color: #45a049;
+}
+
+/* 鼠标按下伪状态：稍暗的绿色 */
+QPushButton:pressed {
+    background-color: #3d8b40;
+}

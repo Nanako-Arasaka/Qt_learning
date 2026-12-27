@@ -1,0 +1,7 @@
+<RCC>
+    <!-- prefix="/" 表示资源根路径为 :/ -->
+    <!-- style.qss 位于 qrc 同目录，因此可通过 ":/style.qss" 访问 -->
+    <qresource prefix="/">
+        <file>style.qss</file>
+    </qresource>
+</RCC>

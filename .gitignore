@@ -1,0 +1,38 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Qt Creator / CMake build artifacts
+build/
+build-*/
+.qtcreator/
+*.CMakeLists.txt.user
+*.user
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+Makefile2
+*.rsp
+*.obj
+*.o
+*.a
+*.lib
+*.exe
+*.dll
+*.so
+*.dylib
+*.pdb
+*.ilk
+*.log
+
+# clangd cache
+.cache/
+
+# IDE / editor / local workspace metadata
+.vscode/
+.idea/
+.workbuddy/
+*.swp
+*~

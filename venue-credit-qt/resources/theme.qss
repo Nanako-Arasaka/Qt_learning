@@ -1,0 +1,37 @@
+/* 座位图与信用分面板基础样式（复用原设计色板） */
+QMainWindow, QWidget#CentralPage {
+    background-color: #F6F8FB;
+    color: #1D2129;
+    font-size: 13px;
+}
+
+QPushButton[seatTile="true"] {
+    border-radius: 8px;
+    padding: 10px 8px;
+    font-weight: 600;
+    min-width: 96px;
+    min-height: 56px;
+}
+QPushButton[seatTile="true"][seatState="available"] {
+    background-color: #E6FFFB;
+    color: #087B58;
+    border: 1px solid #00B96B;
+}
+QPushButton[seatTile="true"][seatState="selected"] {
+    background-color: #E6F4FF;
+    color: #1677FF;
+    border: 2px solid #1677FF;
+}
+QPushButton[seatTile="true"][seatState="occupied"] {
+    background-color: #F0F1F3;
+    color: #86909C;
+    border: 1px solid #E5E6EB;
+}
+QPushButton[seatTile="true"][seatState="violated"] {
+    background-color: #FFF1F0;
+    color: #CF1322;
+    border: 1px solid #FF4D4F;
+}
+
+QLabel[creditLevel="good"] { background-color: #E6FFFB; color: #00B96B; padding: 3px 8px; border-radius: 6px; }
+QLabel[creditLevel="blocked"] { background-color: #FFF1F0; color: #FF4D4F; padding: 3px 8px; border-radius: 6px; }

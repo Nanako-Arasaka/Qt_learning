@@ -1,37 +1,272 @@
-/* 座位图与信用分面板基础样式（复用原设计色板） */
+/* ============================================================================
+ * Cinetic Studio "Block Grid" 视觉规范：
+ *   - 单一冷灰中性底：#F4F5F7，纯白实体卡 #FFFFFF + 1px #E3E6EC 边框
+ *   - 深墨信用主卡：  #0E1420（高对比建筑感，无廉价渐变）
+ *   - 唯一品牌强调色：信号蓝 #2F5BFF（仅用于选中态、激活筛选、主操作）
+ *   - 警戒色：        点缀红 #E53935（仅用于违约/受限状态）
+ * ============================================================================ */
+
 QMainWindow, QWidget#CentralPage {
-    background-color: #F6F8FB;
-    color: #1D2129;
+    background-color: #F4F5F7;
+    color: #0E1420;
+    font-family: "PingFang SC", "SF Pro Text", "Inter", "Helvetica Neue", sans-serif;
     font-size: 13px;
 }
 
-QPushButton[seatTile="true"] {
-    border-radius: 8px;
-    padding: 10px 8px;
-    font-weight: 600;
-    min-width: 96px;
-    min-height: 56px;
-}
-QPushButton[seatTile="true"][seatState="available"] {
-    background-color: #E6FFFB;
-    color: #087B58;
-    border: 1px solid #00B96B;
-}
-QPushButton[seatTile="true"][seatState="selected"] {
-    background-color: #E6F4FF;
-    color: #1677FF;
-    border: 2px solid #1677FF;
-}
-QPushButton[seatTile="true"][seatState="occupied"] {
-    background-color: #F0F1F3;
-    color: #86909C;
-    border: 1px solid #E5E6EB;
-}
-QPushButton[seatTile="true"][seatState="violated"] {
-    background-color: #FFF1F0;
-    color: #CF1322;
-    border: 1px solid #FF4D4F;
+QFrame#TopBar {
+    background-color: #FFFFFF;
+    border: none;
+    border-bottom: 1px solid #E3E6EC;
 }
 
-QLabel[creditLevel="good"] { background-color: #E6FFFB; color: #00B96B; padding: 3px 8px; border-radius: 6px; }
-QLabel[creditLevel="blocked"] { background-color: #FFF1F0; color: #FF4D4F; padding: 3px 8px; border-radius: 6px; }
+QLabel#AppTitle {
+    font-size: 17px;
+    font-weight: 600;
+    color: #0E1420;
+}
+
+QLabel#AppSubTitle {
+    font-size: 12px;
+    font-weight: 400;
+    color: #6B7280;
+}
+
+QLineEdit#SearchInput {
+    background-color: #F4F5F7;
+    border: 1px solid #E3E6EC;
+    border-radius: 8px;
+    padding: 6px 12px;
+    color: #0E1420;
+    min-width: 220px;
+}
+QLineEdit#SearchInput:focus {
+    background-color: #FFFFFF;
+    border: 1.5px solid #2F5BFF;
+}
+
+QComboBox#UserCombo {
+    background-color: #F4F5F7;
+    border: 1px solid #E3E6EC;
+    border-radius: 8px;
+    padding: 6px 12px;
+    color: #0E1420;
+    font-weight: 500;
+    min-width: 196px;
+}
+QComboBox#UserCombo::drop-down {
+    border: none;
+    width: 18px;
+}
+
+/* 白卡容器 */
+QFrame[card="true"] {
+    background-color: #FFFFFF;
+    border: 1px solid #E3E6EC;
+    border-radius: 12px;
+}
+
+QLabel[sectionTitle="true"] {
+    font-size: 14px;
+    font-weight: 600;
+    color: #0E1420;
+}
+
+QLabel[muted="true"] {
+    font-size: 12px;
+    font-weight: 400;
+    color: #6B7280;
+}
+
+/* 分类筛选标签：静态中性，仅激活态使用信号蓝 */
+QPushButton[filterPill="true"] {
+    background-color: #FFFFFF;
+    color: #4B5563;
+    border: 1px solid #E3E6EC;
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-weight: 500;
+}
+QPushButton[filterPill="true"]:hover {
+    border-color: #C7D2FE;
+    color: #0E1420;
+}
+QPushButton[filterPill="true"]:checked {
+    background-color: #0E1420;
+    color: #FFFFFF;
+    border-color: #0E1420;
+}
+
+/* 图例标签：白底细框 + 色点语义 */
+QLabel[legendTag="true"] {
+    background-color: #F8FAFC;
+    color: #4B5563;
+    border: 1px solid #E3E6EC;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+/* 时段选择格：克制留白，选中才亮出信号蓝 */
+QPushButton[slotTile="true"] {
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    min-height: 44px;
+    text-align: center;
+}
+QPushButton[slotTile="true"][slotState="available"] {
+    background-color: #FFFFFF;
+    color: #0E1420;
+    border: 1px solid #E3E6EC;
+}
+QPushButton[slotTile="true"][slotState="available"]:hover {
+    border-color: #93C5FD;
+    background-color: #F8FAFC;
+}
+QPushButton[slotTile="true"][slotState="tight"] {
+    background-color: #FFFBEB;
+    color: #92400E;
+    border: 1px solid #FDE68A;
+}
+QPushButton[slotTile="true"][slotState="selected"] {
+    background-color: #EFF4FF;
+    color: #2F5BFF;
+    border: 1.5px solid #2F5BFF;
+    font-weight: 600;
+}
+QPushButton[slotTile="true"][slotState="full"] {
+    background-color: #F4F5F7;
+    color: #9CA3AF;
+    border: 1px solid #E5E7EB;
+}
+
+/* 信用主卡：#0E1420 深墨建筑风（无渐变） */
+QFrame#CreditHeroCard {
+    background-color: #0E1420;
+    border: 1px solid #1F2937;
+    border-radius: 12px;
+}
+QFrame#CreditHeroCard QLabel {
+    color: #F9FAFB;
+}
+QLabel#CreditScoreBig {
+    font-size: 36px;
+    font-weight: 600;
+    color: #FFFFFF;
+}
+QLabel#CreditBadge {
+    border-radius: 6px;
+    padding: 3px 9px;
+    font-size: 11px;
+    font-weight: 600;
+}
+QLabel#CreditBadge[creditLevel="good"] {
+    background-color: rgba(22, 163, 74, 0.22);
+    color: #4ADE80;
+    border: 1px solid rgba(74, 222, 128, 0.35);
+}
+QLabel#CreditBadge[creditLevel="warning"] {
+    background-color: rgba(217, 119, 6, 0.22);
+    color: #FBBF24;
+    border: 1px solid rgba(251, 191, 36, 0.35);
+}
+QLabel#CreditBadge[creditLevel="blocked"] {
+    background-color: rgba(229, 57, 53, 0.24);
+    color: #F87171;
+    border: 1px solid rgba(248, 113, 113, 0.35);
+}
+
+QProgressBar#CreditBar {
+    background-color: #1F2937;
+    border: none;
+    border-radius: 3px;
+    height: 6px;
+}
+QProgressBar#CreditBar::chunk {
+    background-color: #2F5BFF;
+    border-radius: 3px;
+}
+QProgressBar#CreditBar[creditLevel="blocked"]::chunk {
+    background-color: #E53935;
+}
+
+/* 主按钮：实心信号蓝（无渐变） */
+QPushButton[variant="primary"] {
+    background-color: #2F5BFF;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 18px;
+    font-size: 13px;
+    font-weight: 600;
+}
+QPushButton[variant="primary"]:hover {
+    background-color: #254EDB;
+}
+QPushButton[variant="primary"]:disabled {
+    background-color: #D1D5DB;
+    color: #FFFFFF;
+}
+
+QPushButton[variant="secondary"] {
+    background-color: #FFFFFF;
+    color: #0E1420;
+    border: 1px solid #D1D5DB;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-weight: 500;
+}
+QPushButton[variant="secondary"]:hover {
+    background-color: #F9FAFB;
+    border-color: #9CA3AF;
+}
+QPushButton[variant="secondary"]:disabled {
+    background-color: #F4F5F7;
+    color: #9CA3AF;
+    border-color: #E5E7EB;
+}
+
+QPushButton[variant="danger"] {
+    background-color: #FFFFFF;
+    color: #DC2626;
+    border: 1px solid #FECACA;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-weight: 500;
+}
+QPushButton[variant="danger"]:hover {
+    background-color: #FEF2F2;
+    border-color: #EF4444;
+}
+QPushButton[variant="danger"]:disabled {
+    background-color: #F4F5F7;
+    color: #9CA3AF;
+    border-color: #E5E7EB;
+}
+
+/* 预约状态标签 */
+QLabel[resState="RESERVED"]  { background: #EFF4FF; color: #2F5BFF; border-radius: 6px; padding: 3px 8px; font-weight: 600; font-size: 11px; }
+QLabel[resState="IN_USE"]    { background: #ECFDF5; color: #059669; border-radius: 6px; padding: 3px 8px; font-weight: 600; font-size: 11px; }
+QLabel[resState="COMPLETED"] { background: #F4F5F7; color: #4B5563; border-radius: 6px; padding: 3px 8px; font-weight: 600; font-size: 11px; }
+QLabel[resState="VIOLATED"]  { background: #FEF2F2; color: #DC2626; border-radius: 6px; padding: 3px 8px; font-weight: 600; font-size: 11px; }
+
+/* 信用流水表格 */
+QTableWidget {
+    background-color: #FFFFFF;
+    border: none;
+    gridline-color: #F1F3F6;
+    selection-background-color: #EFF4FF;
+    selection-color: #0E1420;
+    font-size: 12px;
+}
+QHeaderView::section {
+    background-color: #F9FAFB;
+    color: #6B7280;
+    font-weight: 500;
+    font-size: 11px;
+    border: none;
+    border-bottom: 1px solid #E3E6EC;
+    padding: 6px 8px;
+}

@@ -1,3 +1,10 @@
+#include "core/CreditLedger.h"
+#include "core/IntervalTree.h"
+#include "core/PenaltyStrategy.h"
+#include "core/Reservation.h"
+#include "core/Resource.h"
+#include "core/TimeoutQueue.h"
+#include "core/ValidationChain.h"
 #include "ui/MainWindow.hpp"
 #include "ui/RollingNumberWidget.hpp"
 #include "ui/SeatTileButton.hpp"
@@ -198,6 +205,90 @@ class AllTests : public QObject {
         QVERIFY(clampEntry.has_value());
         QCOMPARE(clampEntry->scoreAfter, 0);
         QCOMPARE(clampEntry->delta, -45);
+    }
+
+    void timeoutQueueMinHeapAndCancellation() {
+        TimeoutQueue queue;
+        queue.push({"RES-3000", "20230003", "CT-01", 3000});
+        queue.push({"RES-1000", "20230001", "ST-A01", 1000});
+        queue.push({"RES-2000", "20230002", "ST-A02", 2000});
+        QCOMPARE(queue.activeSize(), std::size_t(3));
+        QCOMPARE(queue.peekNextDeadline().value_or(-1), qint64(1000));
+
+        // 模拟 RES-1000 正常签到后移出监控
+        QVERIFY(queue.cancel("RES-1000"));
+        QVERIFY(!queue.cancel("RES-1000"));
+        QCOMPARE(queue.peekNextDeadline().value_or(-1), qint64(2000));
+
+        // 恰好等于截止时间 2000 不算超时（与 Reservation::checkIn 一致）
+        QVERIFY(queue.popExpired(2000).empty());
+
+        // 2001 时弹出 RES-2000（自动跳过已取消的 RES-1000），保留 RES-3000
+        const auto expired = queue.popExpired(2001);
+        QCOMPARE(expired.size(), std::size_t(1));
+        QCOMPARE(expired[0].reservationNo, QString("RES-2000"));
+        QCOMPARE(queue.activeSize(), std::size_t(1));
+        QCOMPARE(queue.peekNextDeadline().value_or(-1), qint64(3000));
+    }
+
+    void penaltyStrategyCalculation() {
+        std::unique_ptr<PenaltyStrategy> tiered = std::make_unique<TieredOverduePenaltyStrategy>();
+        QCOMPARE(tiered->calculatePenalty(0), 0);
+        QCOMPARE(tiered->calculatePenalty(60), 5);
+        QCOMPARE(tiered->calculatePenalty(15 * 60), 5);
+        QCOMPARE(tiered->calculatePenalty(15 * 60 + 1), 15);
+        QCOMPARE(tiered->calculatePenalty(30 * 60), 15);
+        QCOMPARE(tiered->calculatePenalty(30 * 60 + 1), 25);
+
+        std::unique_ptr<PenaltyStrategy> linear = std::make_unique<LinearOverduePenaltyStrategy>(10, 6, 24);
+        QCOMPARE(linear->calculatePenalty(0), 0);
+        QCOMPARE(linear->calculatePenalty(1), 6);
+        QCOMPARE(linear->calculatePenalty(25 * 60), 18);
+        QCOMPARE(linear->calculatePenalty(120 * 60), 24);
+    }
+
+    void validationChainOrderAndErrorContract() {
+        Seat seat("ST-A01", "自习室 A01", "图书馆 3F", true, true);
+        IntervalTree tree;
+        QVERIFY(tree.insert({800, 1000, "RES-EXIST"}));
+
+        CreditHashTable credits;
+        credits.upsert("20230001", 85);
+        credits.upsert("20230003", 59);
+
+        const auto chain = createDefaultValidationChain();
+
+        // 1. 时间区间非法 -> 拦截在第一环
+        auto r1 = chain->validate({"20230001", &seat, {1000, 1000, "NEW1"}, &tree, &credits});
+        QVERIFY(!r1.ok);
+        QCOMPARE(r1.code, ValidationErrorCode::InvalidTimeRange);
+
+        // 2. 资源停用 -> ResourceInactive
+        seat.setActive(false);
+        auto r2 = chain->validate({"20230001", &seat, {1000, 1200, "NEW2"}, &tree, &credits});
+        QVERIFY(!r2.ok);
+        QCOMPARE(r2.code, ValidationErrorCode::ResourceInactive);
+        seat.setActive(true);
+
+        // 3. 区间重叠 -> IntervalConflict
+        auto r3 = chain->validate({"20230001", &seat, {900, 1100, "NEW3"}, &tree, &credits});
+        QVERIFY(!r3.ok);
+        QCOMPARE(r3.code, ValidationErrorCode::IntervalConflict);
+
+        // 4. 信用分低于 60 -> InsufficientCredit
+        auto r4 = chain->validate({"20230003", &seat, {1000, 1200, "NEW4"}, &tree, &credits});
+        QVERIFY(!r4.ok);
+        QCOMPARE(r4.code, ValidationErrorCode::InsufficientCredit);
+
+        // 5. 未知用户 -> UserNotFound
+        auto r5 = chain->validate({"99999999", &seat, {1000, 1200, "NEW5"}, &tree, &credits});
+        QVERIFY(!r5.ok);
+        QCOMPARE(r5.code, ValidationErrorCode::UserNotFound);
+
+        // 6. 边界相邻时段且信用足够 -> 通过
+        auto r6 = chain->validate({"20230001", &seat, {1000, 1200, "NEW6"}, &tree, &credits});
+        QVERIFY(r6.ok);
+        QCOMPARE(r6.code, ValidationErrorCode::None);
     }
 };
 

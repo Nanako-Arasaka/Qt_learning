@@ -14,6 +14,10 @@ set(CORE_SOURCES
     src/core/CreditLedger.h
     src/core/IntervalTree.h
     src/core/IntervalTree.cpp
+    src/core/TimeoutQueue.h
+    src/core/TimeoutQueue.cpp
+    src/core/PenaltyStrategy.h
+    src/core/ValidationChain.h
 )
 
 add_library(venue_core STATIC ${CORE_SOURCES})

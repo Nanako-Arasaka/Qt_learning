@@ -8,9 +8,17 @@ find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets Sql Test)
 qt_standard_project_setup()
 set(CMAKE_AUTORCC ON)
 
-add_library(venue_core INTERFACE)
-target_include_directories(venue_core INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-target_link_libraries(venue_core INTERFACE Qt6::Core Qt6::Sql)
+set(CORE_SOURCES
+    src/core/Resource.h
+    src/core/Reservation.h
+    src/core/CreditLedger.h
+    src/core/IntervalTree.h
+    src/core/IntervalTree.cpp
+)
+
+add_library(venue_core STATIC ${CORE_SOURCES})
+target_include_directories(venue_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(venue_core PUBLIC Qt6::Core Qt6::Sql)
 
 set(UI_SOURCES
     src/ui/UiMotion.hpp

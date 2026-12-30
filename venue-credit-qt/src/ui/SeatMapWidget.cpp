@@ -1,8 +1,8 @@
-#include "SeatMapWidget.h"
-#include "RollingNumberWidget.h"
-#include "SeatTileButton.h"
-#include "SlotTileButton.h"
-#include "UiMotion.h"
+#include "SeatMapWidget.hpp"
+#include "RollingNumberWidget.hpp"
+#include "SeatTileButton.hpp"
+#include "SlotTileButton.hpp"
+#include "UiMotion.hpp"
 
 #include <QButtonGroup>
 #include <QEasingCurve>
@@ -19,23 +19,24 @@
 #include <QTimer>
 #include <QVBoxLayout>
 
-SeatMapWidget::SeatMapWidget(QWidget* parent) : QWidget(parent) {
-    auto* root = new QVBoxLayout(this);
+SeatMapWidget::SeatMapWidget(QWidget *parent) : QWidget(parent) {
+    auto *root = new QVBoxLayout(this);
     root->setContentsMargins(0, 0, 0, 0);
     root->setSpacing(14);
 
     // 1. 分类筛选栏（点击滑块丝滑滑动）
-    auto* filterRow = new QHBoxLayout();
+    auto *filterRow = new QHBoxLayout();
     m_filterWrap = new QWidget(this);
     m_filterWrap->setObjectName("FilterWrap");
     m_filterWrap->setAttribute(Qt::WA_StyledBackground, true);
-    m_filterWrap->setStyleSheet("#FilterWrap { background:#FFFFFF; border:1px solid #E3E6EC; border-radius:10px; }");
+    m_filterWrap->setStyleSheet(
+        "#FilterWrap { background:#FFFFFF; border:1px solid #E3E6EC; border-radius:10px; }");
     m_filterWrap->installEventFilter(this);
 
     m_filterIndicator = new QWidget(m_filterWrap);
     m_filterIndicator->setStyleSheet("background:#0E1420; border:none; border-radius:7px;");
 
-    auto* segLayout = new QHBoxLayout(m_filterWrap);
+    auto *segLayout = new QHBoxLayout(m_filterWrap);
     segLayout->setContentsMargins(4, 4, 4, 4);
     segLayout->setSpacing(4);
 
@@ -52,14 +53,14 @@ SeatMapWidget::SeatMapWidget(QWidget* parent) : QWidget(parent) {
         {"COURT", "体育场馆"},
     };
     for (int i = 0; i < filters.size(); ++i) {
-        auto* btn = new QPushButton(filters[i].label, m_filterWrap);
+        auto *btn = new QPushButton(filters[i].label, m_filterWrap);
         btn->setCheckable(true);
         btn->setChecked(i == 0);
         btn->setCursor(Qt::PointingHandCursor);
-        btn->setStyleSheet(
-            "QPushButton { background:transparent; border:none; padding:6px 14px; font-weight:500; color:#4B5563; }"
-            "QPushButton:checked { color:#FFFFFF; font-weight:600; }"
-            "QPushButton:hover:!checked { color:#0E1420; }");
+        btn->setStyleSheet("QPushButton { background:transparent; border:none; padding:6px 14px; "
+                           "font-weight:500; color:#4B5563; }"
+                           "QPushButton:checked { color:#FFFFFF; font-weight:600; }"
+                           "QPushButton:hover:!checked { color:#0E1420; }");
         m_filterGroup->addButton(btn, i);
         m_filterButtons.append(btn);
         connect(btn, &QPushButton::clicked, this, [this, i, key = filters[i].key]() {
@@ -75,17 +76,17 @@ SeatMapWidget::SeatMapWidget(QWidget* parent) : QWidget(parent) {
     root->addLayout(filterRow);
 
     // 2. 时段余量卡片（物理滑移压缩与回弹）
-    auto* slotCard = new QFrame(this);
+    auto *slotCard = new QFrame(this);
     slotCard->setObjectName("SlotCard");
     slotCard->setProperty("card", true);
-    auto* slotLayout = new QVBoxLayout(slotCard);
+    auto *slotLayout = new QVBoxLayout(slotCard);
     slotLayout->setContentsMargins(16, 14, 16, 14);
     slotLayout->setSpacing(8);
 
-    auto* slotHeader = new QHBoxLayout();
-    auto* slotTitle = new QLabel("选择预约时段", slotCard);
+    auto *slotHeader = new QHBoxLayout();
+    auto *slotTitle = new QLabel("选择预约时段", slotCard);
     slotTitle->setProperty("sectionTitle", true);
-    auto* slotHint = new QLabel("左闭右开区间 [start, end)", slotCard);
+    auto *slotHint = new QLabel("左闭右开区间 [start, end)", slotCard);
     slotHint->setProperty("muted", true);
     slotHeader->addWidget(slotTitle);
     slotHeader->addStretch();
@@ -103,33 +104,34 @@ SeatMapWidget::SeatMapWidget(QWidget* parent) : QWidget(parent) {
     root->addWidget(slotCard);
 
     // 3. 座位 / 场地网格卡片
-    auto* seatCard = new QFrame(this);
+    auto *seatCard = new QFrame(this);
     seatCard->setObjectName("SeatCard");
     seatCard->setProperty("card", true);
-    auto* seatLayout = new QVBoxLayout(seatCard);
+    auto *seatLayout = new QVBoxLayout(seatCard);
     seatLayout->setContentsMargins(16, 14, 16, 14);
     seatLayout->setSpacing(12);
 
-    auto* seatHeader = new QHBoxLayout();
+    auto *seatHeader = new QHBoxLayout();
     seatHeader->setSpacing(6);
-    auto* seatTitle = new QLabel("资源座位图", seatCard);
+    auto *seatTitle = new QLabel("资源座位图", seatCard);
     seatTitle->setProperty("sectionTitle", true);
     seatHeader->addWidget(seatTitle);
     seatHeader->addStretch();
 
-    auto addLegend = [&](const QString& dotHex, const QString& text) {
-        auto* wrap = new QWidget(seatCard);
-        auto* l = new QHBoxLayout(wrap);
+    auto addLegend = [&](const QString &dotHex, const QString &text) {
+        auto *wrap = new QWidget(seatCard);
+        auto *l = new QHBoxLayout(wrap);
         l->setContentsMargins(6, 3, 8, 3);
         l->setSpacing(5);
-        auto* dot = new QLabel(wrap);
+        auto *dot = new QLabel(wrap);
         dot->setFixedSize(7, 7);
         dot->setStyleSheet(QString("background-color:%1; border-radius:3px;").arg(dotHex));
-        auto* lbl = new QLabel(text, wrap);
+        auto *lbl = new QLabel(text, wrap);
         lbl->setStyleSheet("font-size:11px; color:#4B5563; font-weight:500;");
         l->addWidget(dot);
         l->addWidget(lbl);
-        wrap->setStyleSheet("background-color:#F8FAFC; border:1px solid #E3E6EC; border-radius:6px;");
+        wrap->setStyleSheet(
+            "background-color:#F8FAFC; border:1px solid #E3E6EC; border-radius:6px;");
         seatHeader->addWidget(wrap);
     };
     addLegend("#16A34A", "空闲");
@@ -138,11 +140,12 @@ SeatMapWidget::SeatMapWidget(QWidget* parent) : QWidget(parent) {
     addLegend("#E53935", "违约");
     seatLayout->addLayout(seatHeader);
 
-    auto* seatScroll = new QScrollArea(seatCard);
+    auto *seatScroll = new QScrollArea(seatCard);
     seatScroll->setWidgetResizable(true);
     seatScroll->setFrameShape(QFrame::NoFrame);
     seatScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    seatScroll->setStyleSheet("QScrollArea { background:transparent; } QScrollArea > QWidget > QWidget { background:transparent; }");
+    seatScroll->setStyleSheet("QScrollArea { background:transparent; } QScrollArea > QWidget > "
+                              "QWidget { background:transparent; }");
     seatScroll->setMinimumHeight(210);
 
     m_seatCanvas = new QWidget();
@@ -167,18 +170,18 @@ SeatMapWidget::SeatMapWidget(QWidget* parent) : QWidget(parent) {
     m_actionCard->setObjectName("ActionCard");
     m_actionCard->setProperty("card", true);
     m_actionCard->setMinimumHeight(112);
-    auto* actionLayout = new QHBoxLayout(m_actionCard);
+    auto *actionLayout = new QHBoxLayout(m_actionCard);
     actionLayout->setContentsMargins(22, 18, 22, 18);
     actionLayout->setSpacing(16);
 
     m_summaryBox = new QWidget(m_actionCard);
-    auto* sumLayout = new QVBoxLayout(m_summaryBox);
+    auto *sumLayout = new QVBoxLayout(m_summaryBox);
     sumLayout->setContentsMargins(0, 0, 0, 0);
     sumLayout->setSpacing(10);
 
-    auto* pillRow = new QHBoxLayout();
+    auto *pillRow = new QHBoxLayout();
     pillRow->setSpacing(10);
-    auto* tagPrefix = new QLabel("当前选择", m_summaryBox);
+    auto *tagPrefix = new QLabel("当前选择", m_summaryBox);
     tagPrefix->setStyleSheet("font-size:13px; color:#6B7280; font-weight:500;");
 
     m_selectedVenuePill = new AnimatedVenuePill(m_summaryBox);
@@ -189,10 +192,10 @@ SeatMapWidget::SeatMapWidget(QWidget* parent) : QWidget(parent) {
     m_selectedTimePill->setAttribute(Qt::WA_StyledBackground, true);
     m_selectedTimePill->setStyleSheet(
         "#SelectedTimePill { background:#EFF4FF; border:1px solid #BFDBFE; border-radius:8px; }");
-    auto* timePillLayout = new QHBoxLayout(m_selectedTimePill);
+    auto *timePillLayout = new QHBoxLayout(m_selectedTimePill);
     timePillLayout->setContentsMargins(12, 5, 12, 5);
     timePillLayout->setSpacing(6);
-    auto* timePrefix = new QLabel("时段", m_selectedTimePill);
+    auto *timePrefix = new QLabel("时段", m_selectedTimePill);
     timePrefix->setStyleSheet("font-size:12px; color:#2F5BFF; font-weight:600;");
     m_timeRoller = new RollingNumberWidget(m_selectedTimePill);
     m_timeRoller->setStyleConfig(16, QFont::DemiBold, QColor("#2F5BFF"), false);
@@ -200,15 +203,15 @@ SeatMapWidget::SeatMapWidget(QWidget* parent) : QWidget(parent) {
     timePillLayout->addWidget(timePrefix);
     timePillLayout->addWidget(m_timeRoller);
 
-    auto* remainPill = new QWidget(m_summaryBox);
+    auto *remainPill = new QWidget(m_summaryBox);
     remainPill->setObjectName("RemainPill");
     remainPill->setAttribute(Qt::WA_StyledBackground, true);
     remainPill->setStyleSheet(
         "#RemainPill { background:#F8FAFC; border:1px solid #E3E6EC; border-radius:8px; }");
-    auto* remainLayout = new QHBoxLayout(remainPill);
+    auto *remainLayout = new QHBoxLayout(remainPill);
     remainLayout->setContentsMargins(10, 5, 10, 5);
     remainLayout->setSpacing(5);
-    auto* remainPrefix = new QLabel("剩余名额", remainPill);
+    auto *remainPrefix = new QLabel("剩余名额", remainPill);
     remainPrefix->setStyleSheet("font-size:12px; color:#6B7280; font-weight:500;");
     m_remainRoller = new RollingNumberWidget(remainPill);
     m_remainRoller->setStyleConfig(16, QFont::DemiBold, QColor("#0E1420"), true);
@@ -222,7 +225,8 @@ SeatMapWidget::SeatMapWidget(QWidget* parent) : QWidget(parent) {
     pillRow->addWidget(remainPill);
     pillRow->addStretch();
 
-    m_summaryMetaLabel = new QLabel("请在上方座位图中点选一个空闲资源，确认后将进入「当前预约」界面核销", m_summaryBox);
+    m_summaryMetaLabel = new QLabel(
+        "请在上方座位图中点选一个空闲资源，确认后将进入「当前预约」界面核销", m_summaryBox);
     m_summaryMetaLabel->setStyleSheet("font-size:12px; color:#6B7280;");
 
     sumLayout->addLayout(pillRow);
@@ -246,14 +250,14 @@ SeatMapWidget::SeatMapWidget(QWidget* parent) : QWidget(parent) {
     root->addWidget(m_actionCard);
 }
 
-void SeatMapWidget::setResources(const QList<ResourceTileData>& resources) {
+void SeatMapWidget::setResources(const QList<ResourceTileData> &resources) {
     m_resources = resources;
     syncTileWidgets();
     layoutTiles(false);
     updateSummary(false);
 }
 
-void SeatMapWidget::setTimeSlots(const QList<TimeSlotData>& slotsList) {
+void SeatMapWidget::setTimeSlots(const QList<TimeSlotData> &slotsList) {
     m_slots = slotsList;
     if (!m_slots.isEmpty() && m_selectedSlot.isEmpty()) {
         m_selectedSlot = m_slots.first().range;
@@ -262,8 +266,9 @@ void SeatMapWidget::setTimeSlots(const QList<TimeSlotData>& slotsList) {
     updateSummary(false);
 }
 
-void SeatMapWidget::setFilterType(const QString& type) {
-    if (m_filterType == type) return;
+void SeatMapWidget::setFilterType(const QString &type) {
+    if (m_filterType == type)
+        return;
     m_filterType = type;
 
     const int targetIdx = (type == "SEAT") ? 1 : (type == "COURT") ? 2 : 0;
@@ -277,19 +282,20 @@ void SeatMapWidget::setFilterType(const QString& type) {
     updateSummary(false);
 }
 
-void SeatMapWidget::setKeyword(const QString& keyword) {
+void SeatMapWidget::setKeyword(const QString &keyword) {
     const QString trimmed = keyword.trimmed();
-    if (m_keyword == trimmed) return;
+    if (m_keyword == trimmed)
+        return;
     m_keyword = trimmed;
     layoutTiles(true);
     updateSummary(false);
 }
 
-void SeatMapWidget::setResourceState(const QString& code, const QString& state) {
-    for (auto& item : m_resources) {
+void SeatMapWidget::setResourceState(const QString &code, const QString &state) {
+    for (auto &item : m_resources) {
         if (item.code == code) {
             item.state = state;
-            if (auto* btn = m_tileButtons.value(code, nullptr)) {
+            if (auto *btn = m_tileButtons.value(code, nullptr)) {
                 updateTilePresentation(btn, item);
             }
             break;
@@ -302,12 +308,10 @@ void SeatMapWidget::setResourceState(const QString& code, const QString& state) 
     updateSummary(true);
 }
 
-QString SeatMapWidget::selectedResourceCode() const {
-    return m_selectedCode;
-}
+QString SeatMapWidget::selectedResourceCode() const { return m_selectedCode; }
 
 QString SeatMapWidget::selectedResourceName() const {
-    for (const auto& item : m_resources) {
+    for (const auto &item : m_resources) {
         if (item.code == m_selectedCode) {
             return item.name;
         }
@@ -315,11 +319,9 @@ QString SeatMapWidget::selectedResourceName() const {
     return {};
 }
 
-QString SeatMapWidget::selectedTimeRange() const {
-    return m_selectedSlot;
-}
+QString SeatMapWidget::selectedTimeRange() const { return m_selectedSlot; }
 
-bool SeatMapWidget::eventFilter(QObject* watched, QEvent* event) {
+bool SeatMapWidget::eventFilter(QObject *watched, QEvent *event) {
     if (watched == m_seatCanvas && event->type() == QEvent::Resize) {
         layoutTiles(false);
         m_seatOverlay->setGeometry(m_seatCanvas->rect());
@@ -327,9 +329,11 @@ bool SeatMapWidget::eventFilter(QObject* watched, QEvent* event) {
         if (!m_seatOverlay->isMoving()) {
             moveSeatIndicator(false);
         }
-    } else if (watched == m_filterWrap && (event->type() == QEvent::Resize || event->type() == QEvent::Show)) {
+    } else if (watched == m_filterWrap &&
+               (event->type() == QEvent::Resize || event->type() == QEvent::Show)) {
         QTimer::singleShot(0, this, [this]() { moveFilterIndicator(m_activeFilterIdx, false); });
-    } else if (watched == m_slotCanvas && (event->type() == QEvent::Resize || event->type() == QEvent::Show)) {
+    } else if (watched == m_slotCanvas &&
+               (event->type() == QEvent::Resize || event->type() == QEvent::Show)) {
         m_slotOverlay->setGeometry(m_slotCanvas->rect());
         m_slotOverlay->raise();
         if (!m_slotOverlay->isMoving()) {
@@ -340,9 +344,11 @@ bool SeatMapWidget::eventFilter(QObject* watched, QEvent* event) {
 }
 
 void SeatMapWidget::moveFilterIndicator(int index, bool animate) {
-    if (!m_filterIndicator || index < 0 || index >= m_filterButtons.size()) return;
+    if (!m_filterIndicator || index < 0 || index >= m_filterButtons.size())
+        return;
     const QRect target = m_filterButtons[index]->geometry();
-    if (!target.isValid()) return;
+    if (!target.isValid())
+        return;
 
     if (m_indicatorAnim) {
         m_indicatorAnim->stop();
@@ -365,7 +371,7 @@ void SeatMapWidget::moveFilterIndicator(int index, bool animate) {
 }
 
 void SeatMapWidget::syncSlotWidgets() {
-    while (QLayoutItem* item = m_slotGrid->takeAt(0)) {
+    while (QLayoutItem *item = m_slotGrid->takeAt(0)) {
         delete item->widget();
         delete item;
     }
@@ -373,13 +379,14 @@ void SeatMapWidget::syncSlotWidgets() {
 
     const int cols = 3;
     for (int i = 0; i < m_slots.size(); ++i) {
-        const auto& s = m_slots[i];
-        auto* btn = new SlotTileButton(m_slotCanvas);
+        const auto &s = m_slots[i];
+        auto *btn = new SlotTileButton(m_slotCanvas);
         btn->setCursor(s.remaining > 0 ? Qt::PointingHandCursor : Qt::ForbiddenCursor);
         m_slotButtons.append(btn);
 
         connect(btn, &SlotTileButton::clicked, this, [this, range = s.range]() {
-            if (m_selectedSlot == range) return;
+            if (m_selectedSlot == range)
+                return;
             m_selectedSlot = range;
             updateSlotStates();
             moveSlotIndicator(true);
@@ -395,7 +402,8 @@ void SeatMapWidget::syncSlotWidgets() {
 }
 
 void SeatMapWidget::moveSlotIndicator(bool animate) {
-    if (!m_slotOverlay || !m_slotCanvas) return;
+    if (!m_slotOverlay || !m_slotCanvas)
+        return;
     m_slotOverlay->setGeometry(m_slotCanvas->rect());
     m_slotOverlay->raise();
     for (int i = 0; i < m_slots.size() && i < m_slotButtons.size(); ++i) {
@@ -408,16 +416,16 @@ void SeatMapWidget::moveSlotIndicator(bool animate) {
 
 void SeatMapWidget::updateSlotStates() {
     for (int i = 0; i < m_slots.size() && i < m_slotButtons.size(); ++i) {
-        const auto& s = m_slots[i];
+        const auto &s = m_slots[i];
         m_slotButtons[i]->setData(s.range, s.remaining, s.capacity, s.range == m_selectedSlot);
     }
 }
 
 void SeatMapWidget::syncTileWidgets() {
     QSet<QString> keep;
-    for (const auto& r : m_resources) {
+    for (const auto &r : m_resources) {
         keep.insert(r.code);
-        auto* btn = m_tileButtons.value(r.code, nullptr);
+        auto *btn = m_tileButtons.value(r.code, nullptr);
         if (!btn) {
             btn = new SeatTileButton(m_seatCanvas);
             btn->setProperty("seatTile", true);
@@ -425,8 +433,8 @@ void SeatMapWidget::syncTileWidgets() {
 
             connect(btn, &SeatTileButton::clicked, this, [this, code = r.code]() {
                 m_selectedCode = (m_selectedCode == code) ? QString() : code;
-                for (const auto& item : m_resources) {
-                    if (auto* tile = m_tileButtons.value(item.code, nullptr)) {
+                for (const auto &item : m_resources) {
+                    if (auto *tile = m_tileButtons.value(item.code, nullptr)) {
                         updateTilePresentation(tile, item);
                     }
                 }
@@ -450,14 +458,15 @@ void SeatMapWidget::syncTileWidgets() {
 }
 
 void SeatMapWidget::moveSeatIndicator(bool animate) {
-    if (!m_seatOverlay || !m_seatCanvas) return;
+    if (!m_seatOverlay || !m_seatCanvas)
+        return;
     m_seatOverlay->setGeometry(m_seatCanvas->rect());
     m_seatOverlay->raise();
     if (m_selectedCode.isEmpty()) {
         m_seatOverlay->clearTarget();
         return;
     }
-    if (auto* btn = m_tileButtons.value(m_selectedCode, nullptr)) {
+    if (auto *btn = m_tileButtons.value(m_selectedCode, nullptr)) {
         if (btn->isVisible()) {
             m_seatOverlay->moveToTarget(btn->geometry(), animate);
             return;
@@ -466,14 +475,15 @@ void SeatMapWidget::moveSeatIndicator(bool animate) {
     m_seatOverlay->clearTarget();
 }
 
-void SeatMapWidget::updateTilePresentation(SeatTileButton* btn, const ResourceTileData& r) {
+void SeatMapWidget::updateTilePresentation(SeatTileButton *btn, const ResourceTileData &r) {
     const QString meta = QString("%1 · %2").arg(r.zone, r.feature);
     btn->setData(r.code, r.name, meta, r.state, r.code == m_selectedCode);
     btn->setCursor(r.state == "available" ? Qt::PointingHandCursor : Qt::ForbiddenCursor);
 }
 
 void SeatMapWidget::layoutTiles(bool animate) {
-    if (!m_seatCanvas) return;
+    if (!m_seatCanvas)
+        return;
 
     if (m_filterAnim) {
         m_filterAnim->stop();
@@ -487,9 +497,9 @@ void SeatMapWidget::layoutTiles(bool animate) {
     const int tileW = (canvasW - gap * (cols - 1)) / cols;
     const int tileH = 76;
 
-    QList<const ResourceTileData*> visible;
+    QList<const ResourceTileData *> visible;
     QSet<QString> visibleCodes;
-    for (const auto& r : m_resources) {
+    for (const auto &r : m_resources) {
         if (m_filterType != "ALL" && r.type != m_filterType) {
             continue;
         }
@@ -517,7 +527,7 @@ void SeatMapWidget::layoutTiles(bool animate) {
 
     if (!animate) {
         for (int i = 0; i < visible.size(); ++i) {
-            if (auto* btn = m_tileButtons.value(visible[i]->code, nullptr)) {
+            if (auto *btn = m_tileButtons.value(visible[i]->code, nullptr)) {
                 const int x = (i % cols) * (tileW + gap);
                 const int y = (i / cols) * (tileH + gap);
                 btn->setGeometry(x, y, tileW, tileH);
@@ -537,13 +547,14 @@ void SeatMapWidget::layoutTiles(bool animate) {
     // 筛选动画期间先收起弹性选框，动画完成后若选中项仍可见则平滑恢复
     m_seatOverlay->clearTarget();
 
-    auto* group = new QParallelAnimationGroup(this);
+    auto *group = new QParallelAnimationGroup(this);
     m_filterAnim = group;
 
     for (int i = 0; i < visible.size(); ++i) {
         const QString code = visible[i]->code;
-        auto* btn = m_tileButtons.value(code, nullptr);
-        if (!btn) continue;
+        auto *btn = m_tileButtons.value(code, nullptr);
+        if (!btn)
+            continue;
 
         const QPoint targetPos((i % cols) * (tileW + gap), (i / cols) * (tileH + gap));
         const bool wasVisible = btn->isVisible() && btn->tileOpacity() > 0.05;
@@ -552,7 +563,7 @@ void SeatMapWidget::layoutTiles(bool animate) {
         if (wasVisible) {
             const QPoint currentPos = btn->pos();
             if (currentPos != targetPos) {
-                auto* moveAnim = new QPropertyAnimation(btn, "pos", group);
+                auto *moveAnim = new QPropertyAnimation(btn, "pos", group);
                 moveAnim->setDuration(460);
                 moveAnim->setStartValue(currentPos);
                 moveAnim->setEndValue(targetPos);
@@ -560,7 +571,7 @@ void SeatMapWidget::layoutTiles(bool animate) {
                 group->addAnimation(moveAnim);
             }
             if (btn->tileOpacity() < 1.0) {
-                auto* fadeIn = new QPropertyAnimation(btn, "tileOpacity", group);
+                auto *fadeIn = new QPropertyAnimation(btn, "tileOpacity", group);
                 fadeIn->setDuration(320);
                 fadeIn->setStartValue(btn->tileOpacity());
                 fadeIn->setEndValue(1.0);
@@ -572,14 +583,14 @@ void SeatMapWidget::layoutTiles(bool animate) {
             btn->setTileOpacity(0.0);
             btn->show();
 
-            auto* moveIn = new QPropertyAnimation(btn, "pos", group);
+            auto *moveIn = new QPropertyAnimation(btn, "pos", group);
             moveIn->setDuration(380);
             moveIn->setStartValue(targetPos + QPoint(0, 10));
             moveIn->setEndValue(targetPos);
             moveIn->setEasingCurve(QEasingCurve::OutExpo);
             group->addAnimation(moveIn);
 
-            auto* fadeIn = new QPropertyAnimation(btn, "tileOpacity", group);
+            auto *fadeIn = new QPropertyAnimation(btn, "tileOpacity", group);
             fadeIn->setDuration(360);
             fadeIn->setStartValue(0.0);
             fadeIn->setEndValue(1.0);
@@ -590,11 +601,13 @@ void SeatMapWidget::layoutTiles(bool animate) {
     }
 
     for (auto it = m_tileButtons.begin(); it != m_tileButtons.end(); ++it) {
-        if (visibleCodes.contains(it.key())) continue;
-        auto* btn = it.value();
-        if (!btn->isVisible()) continue;
+        if (visibleCodes.contains(it.key()))
+            continue;
+        auto *btn = it.value();
+        if (!btn->isVisible())
+            continue;
 
-        auto* fadeOut = new QPropertyAnimation(btn, "tileOpacity", group);
+        auto *fadeOut = new QPropertyAnimation(btn, "tileOpacity", group);
         fadeOut->setDuration(240);
         fadeOut->setStartValue(btn->tileOpacity());
         fadeOut->setEndValue(0.0);
@@ -619,7 +632,7 @@ void SeatMapWidget::layoutTiles(bool animate) {
 void SeatMapWidget::updateSummary(bool animateChange) {
     ResourceTileData selectedItem;
     bool found = false;
-    for (const auto& r : m_resources) {
+    for (const auto &r : m_resources) {
         if (r.code == m_selectedCode) {
             selectedItem = r;
             found = true;
@@ -628,7 +641,7 @@ void SeatMapWidget::updateSummary(bool animateChange) {
     }
 
     int slotRemaining = 0;
-    for (const auto& s : m_slots) {
+    for (const auto &s : m_slots) {
         if (s.range == m_selectedSlot) {
             slotRemaining = s.remaining;
             break;
@@ -644,12 +657,15 @@ void SeatMapWidget::updateSummary(bool animateChange) {
 
     if (!found) {
         m_selectedVenuePill->setDisplay("未选择场地/座位", false, animateChange);
-        m_summaryMetaLabel->setText("请在上方座位图中点选一个空闲资源，确认后将进入「当前预约」界面核销");
+        m_summaryMetaLabel->setText(
+            "请在上方座位图中点选一个空闲资源，确认后将进入「当前预约」界面核销");
         m_bookButton->setEnabled(false);
     } else {
-        m_selectedVenuePill->setDisplay(QString("%1 · %2").arg(selectedItem.code, selectedItem.name), true, animateChange);
-        m_summaryMetaLabel->setText(QString("区域：%1  ·  属性：%2  ·  锁座后请在「当前预约」按时签到核销")
-                                        .arg(selectedItem.zone, selectedItem.feature));
+        m_selectedVenuePill->setDisplay(
+            QString("%1 · %2").arg(selectedItem.code, selectedItem.name), true, animateChange);
+        m_summaryMetaLabel->setText(
+            QString("区域：%1  ·  属性：%2  ·  锁座后请在「当前预约」按时签到核销")
+                .arg(selectedItem.zone, selectedItem.feature));
         m_bookButton->setEnabled(true);
     }
 

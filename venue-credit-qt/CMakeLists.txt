@@ -13,15 +13,15 @@ target_include_directories(venue_core INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(venue_core INTERFACE Qt6::Core Qt6::Sql)
 
 set(UI_SOURCES
-    src/ui/UiMotion.h
-    src/ui/RollingNumberWidget.h
-    src/ui/SeatTileButton.h
-    src/ui/SlotTileButton.h
-    src/ui/MainWindow.h
+    src/ui/UiMotion.hpp
+    src/ui/RollingNumberWidget.hpp
+    src/ui/SeatTileButton.hpp
+    src/ui/SlotTileButton.hpp
+    src/ui/MainWindow.hpp
     src/ui/MainWindow.cpp
-    src/ui/SeatMapWidget.h
+    src/ui/SeatMapWidget.hpp
     src/ui/SeatMapWidget.cpp
-    src/ui/CreditPanel.h
+    src/ui/CreditPanel.hpp
     src/ui/CreditPanel.cpp
 )
 

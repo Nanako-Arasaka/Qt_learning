@@ -1,9 +1,9 @@
-#include "ui/MainWindow.h"
+#include "ui/MainWindow.hpp"
 
 #include <QApplication>
 #include <QFile>
 
-int main(int argc, char* argv[]) {
+int main(int argc, char *argv[]) {
     QApplication app(argc, argv);
 
     QFile qss(":/theme.qss");

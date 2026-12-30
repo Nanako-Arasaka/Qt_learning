@@ -1,7 +1,7 @@
-#include "ui/MainWindow.h"
-#include "ui/RollingNumberWidget.h"
-#include "ui/SeatTileButton.h"
-#include "ui/SlotTileButton.h"
+#include "ui/MainWindow.hpp"
+#include "ui/RollingNumberWidget.hpp"
+#include "ui/SeatTileButton.hpp"
+#include "ui/SlotTileButton.hpp"
 
 #include <QApplication>
 #include <QFile>
@@ -10,7 +10,7 @@
 class AllTests : public QObject {
     Q_OBJECT
 
-private slots:
+  private slots:
     void uiBuildsAndLoadsTheme() {
         QFile qss(":/theme.qss");
         QVERIFY(qss.open(QIODevice::ReadOnly | QIODevice::Text));
@@ -48,8 +48,8 @@ private slots:
         seatMap.show();
 
         // 切换时段触发物理压缩回弹动画，验证运动状态与最终稳态收敛
-        auto slotsList = seatMap.findChildren<SlotTileButton*>();
-        auto* overlay = seatMap.findChild<SlotSelectionOverlay*>();
+        auto slotsList = seatMap.findChildren<SlotTileButton *>();
+        auto *overlay = seatMap.findChild<SlotSelectionOverlay *>();
         QVERIFY(slotsList.size() == 2);
         QVERIFY(overlay != nullptr);
         QTest::qWait(30);
@@ -62,10 +62,10 @@ private slots:
         QVERIFY(!overlay->isMoving());
         QVERIFY(qFuzzyCompare(overlay->currentScaleParallel(), 1.0));
 
-        auto seats = seatMap.findChildren<SeatTileButton*>();
+        auto seats = seatMap.findChildren<SeatTileButton *>();
         QVERIFY(seats.size() == 3);
-        QList<SeatTileButton*> enabledSeats;
-        for (auto* s : seats) {
+        QList<SeatTileButton *> enabledSeats;
+        for (auto *s : seats) {
             if (s->isEnabled()) {
                 enabledSeats.append(s);
             }
@@ -89,7 +89,7 @@ private slots:
         QTest::qWait(520);
 
         int visibleSeats = 0;
-        for (auto* b : seats) {
+        for (auto *b : seats) {
             if (b->isVisible()) {
                 visibleSeats++;
             }

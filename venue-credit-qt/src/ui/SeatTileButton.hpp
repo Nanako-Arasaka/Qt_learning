@@ -12,8 +12,8 @@ class SeatTileButton : public QAbstractButton {
     Q_OBJECT
     Q_PROPERTY(qreal tileOpacity READ tileOpacity WRITE setTileOpacity)
 
-public:
-    explicit SeatTileButton(QWidget* parent = nullptr) : QAbstractButton(parent) {
+  public:
+    explicit SeatTileButton(QWidget *parent = nullptr) : QAbstractButton(parent) {
         setMinimumSize(116, 76);
         setMouseTracking(true);
     }
@@ -24,11 +24,8 @@ public:
         update();
     }
 
-    void setData(const QString& code,
-                 const QString& name,
-                 const QString& meta,
-                 const QString& state,
-                 bool selected) {
+    void setData(const QString &code, const QString &name, const QString &meta,
+                 const QString &state, bool selected) {
         m_code = code;
         m_name = name;
         m_meta = meta;
@@ -38,42 +35,46 @@ public:
         setEnabled(state == "available");
 
         if (wasSelected != m_selected) {
-            animateScalar(m_selectAnim, m_selectProgress, m_selected ? 1.0 : 0.0, 280, [this](qreal v) {
-                m_selectProgress = v;
-            });
+            animateScalar(m_selectAnim, m_selectProgress, m_selected ? 1.0 : 0.0, 280,
+                          [this](qreal v) { m_selectProgress = v; });
         } else {
             m_selectProgress = m_selected ? 1.0 : 0.0;
             update();
         }
     }
 
-protected:
-    void enterEvent(QEnterEvent* event) override {
+  protected:
+    void enterEvent(QEnterEvent *event) override {
         if (isEnabled()) {
-            animateScalar(m_hoverAnim, m_hoverProgress, 1.0, 180, [this](qreal v) { m_hoverProgress = v; });
+            animateScalar(m_hoverAnim, m_hoverProgress, 1.0, 180,
+                          [this](qreal v) { m_hoverProgress = v; });
         }
         QAbstractButton::enterEvent(event);
     }
 
-    void leaveEvent(QEvent* event) override {
-        animateScalar(m_hoverAnim, m_hoverProgress, 0.0, 220, [this](qreal v) { m_hoverProgress = v; });
+    void leaveEvent(QEvent *event) override {
+        animateScalar(m_hoverAnim, m_hoverProgress, 0.0, 220,
+                      [this](qreal v) { m_hoverProgress = v; });
         QAbstractButton::leaveEvent(event);
     }
 
-    void mousePressEvent(QMouseEvent* event) override {
+    void mousePressEvent(QMouseEvent *event) override {
         if (isEnabled() && event->button() == Qt::LeftButton) {
-            animateScalar(m_pressAnim, m_pressProgress, 1.0, 90, [this](qreal v) { m_pressProgress = v; });
+            animateScalar(m_pressAnim, m_pressProgress, 1.0, 90,
+                          [this](qreal v) { m_pressProgress = v; });
         }
         QAbstractButton::mousePressEvent(event);
     }
 
-    void mouseReleaseEvent(QMouseEvent* event) override {
-        animateScalar(m_pressAnim, m_pressProgress, 0.0, 200, [this](qreal v) { m_pressProgress = v; });
+    void mouseReleaseEvent(QMouseEvent *event) override {
+        animateScalar(m_pressAnim, m_pressProgress, 0.0, 200,
+                      [this](qreal v) { m_pressProgress = v; });
         QAbstractButton::mouseReleaseEvent(event);
     }
 
-    void paintEvent(QPaintEvent*) override {
-        if (m_opacity <= 0.005) return;
+    void paintEvent(QPaintEvent *) override {
+        if (m_opacity <= 0.005)
+            return;
 
         QPainter p(this);
         p.setRenderHint(QPainter::Antialiasing, true);
@@ -134,12 +135,16 @@ protected:
         codeFont.setWeight(QFont::Medium);
         p.setFont(codeFont);
         p.setPen(blendColor(QColor("#6B7280"), QColor("#2F5BFF"), t));
-        p.drawText(QRectF(textLeft, r.top() + 8, textW - 18, 16), Qt::AlignLeft | Qt::AlignVCenter, m_code);
+        p.drawText(QRectF(textLeft, r.top() + 8, textW - 18, 16), Qt::AlignLeft | Qt::AlignVCenter,
+                   m_code);
 
         QColor dotColor("#16A34A");
-        if (m_state == "occupied") dotColor = QColor("#9CA3AF");
-        else if (m_state == "violated") dotColor = QColor("#E53935");
-        else if (t > 0.2) dotColor = blendColor(QColor("#16A34A"), QColor("#2F5BFF"), t);
+        if (m_state == "occupied")
+            dotColor = QColor("#9CA3AF");
+        else if (m_state == "violated")
+            dotColor = QColor("#E53935");
+        else if (t > 0.2)
+            dotColor = blendColor(QColor("#16A34A"), QColor("#2F5BFF"), t);
 
         const QPointF dotCenter(r.right() - 13, r.top() + 16);
         if (t > 0.05 && m_state == "available") {
@@ -158,10 +163,12 @@ protected:
         nameFont.setPointSize(13);
         nameFont.setWeight(QFont::DemiBold);
         p.setFont(nameFont);
-        QColor nameColor = (m_state == "occupied") ? QColor("#9CA3AF")
-                         : blendColor(QColor("#0E1420"), QColor("#1D39C4"), t);
+        QColor nameColor = (m_state == "occupied")
+                               ? QColor("#9CA3AF")
+                               : blendColor(QColor("#0E1420"), QColor("#1D39C4"), t);
         p.setPen(nameColor);
-        p.drawText(QRectF(textLeft, r.top() + 26, textW, 20), Qt::AlignLeft | Qt::AlignVCenter, m_name);
+        p.drawText(QRectF(textLeft, r.top() + 26, textW, 20), Qt::AlignLeft | Qt::AlignVCenter,
+                   m_name);
 
         // 底行：位置与属性（超出时自动省略，不截断错位）
         QFont metaFont = font();
@@ -169,16 +176,18 @@ protected:
         metaFont.setWeight(QFont::Normal);
         p.setFont(metaFont);
         p.setPen(m_state == "violated" ? QColor("#DC2626") : QColor("#6B7280"));
-        const QString bottomRaw = (m_state == "occupied") ? "已占用"
-                                : (m_state == "violated") ? "违约冻结"
-                                                          : m_meta;
-        const QString bottomText = QFontMetricsF(metaFont).elidedText(bottomRaw, Qt::ElideRight, textW);
-        p.drawText(QRectF(textLeft, r.top() + 48, textW, 16), Qt::AlignLeft | Qt::AlignVCenter, bottomText);
+        const QString bottomRaw = (m_state == "occupied")   ? "已占用"
+                                  : (m_state == "violated") ? "违约冻结"
+                                                            : m_meta;
+        const QString bottomText =
+            QFontMetricsF(metaFont).elidedText(bottomRaw, Qt::ElideRight, textW);
+        p.drawText(QRectF(textLeft, r.top() + 48, textW, 16), Qt::AlignLeft | Qt::AlignVCenter,
+                   bottomText);
     }
 
-private:
+  private:
     template <typename Setter>
-    void animateScalar(QVariantAnimation*& slot, qreal from, qreal to, int ms, Setter setter) {
+    void animateScalar(QVariantAnimation *&slot, qreal from, qreal to, int ms, Setter setter) {
         if (slot) {
             slot->stop();
             slot->deleteLater();
@@ -188,7 +197,7 @@ private:
         slot->setEasingCurve(QEasingCurve::OutExpo);
         slot->setStartValue(from);
         slot->setEndValue(to);
-        connect(slot, &QVariantAnimation::valueChanged, this, [this, setter](const QVariant& v) {
+        connect(slot, &QVariantAnimation::valueChanged, this, [this, setter](const QVariant &v) {
             setter(v.toReal());
             update();
         });
@@ -196,11 +205,10 @@ private:
         slot->start(QAbstractAnimation::DeleteWhenStopped);
     }
 
-    static QColor blendColor(const QColor& a, const QColor& b, qreal t) {
-        return QColor(
-            qRound(a.red() + (b.red() - a.red()) * t),
-            qRound(a.green() + (b.green() - a.green()) * t),
-            qRound(a.blue() + (b.blue() - a.blue()) * t));
+    static QColor blendColor(const QColor &a, const QColor &b, qreal t) {
+        return QColor(qRound(a.red() + (b.red() - a.red()) * t),
+                      qRound(a.green() + (b.green() - a.green()) * t),
+                      qRound(a.blue() + (b.blue() - a.blue()) * t));
     }
 
     QString m_code;
@@ -212,7 +220,7 @@ private:
     qreal m_selectProgress = 0.0;
     qreal m_hoverProgress = 0.0;
     qreal m_pressProgress = 0.0;
-    QVariantAnimation* m_selectAnim = nullptr;
-    QVariantAnimation* m_hoverAnim = nullptr;
-    QVariantAnimation* m_pressAnim = nullptr;
+    QVariantAnimation *m_selectAnim = nullptr;
+    QVariantAnimation *m_hoverAnim = nullptr;
+    QVariantAnimation *m_pressAnim = nullptr;
 };

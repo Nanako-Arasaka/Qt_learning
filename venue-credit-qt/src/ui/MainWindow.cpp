@@ -1,6 +1,6 @@
-#include "MainWindow.h"
-#include "RollingNumberWidget.h"
-#include "UiMotion.h"
+#include "MainWindow.hpp"
+#include "RollingNumberWidget.hpp"
+#include "UiMotion.hpp"
 
 #include <QButtonGroup>
 #include <QComboBox>
@@ -20,29 +20,29 @@
 #include <QVBoxLayout>
 #include <QWidget>
 
-MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
+MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     setWindowTitle("城市公共资源预约与信用管控");
     resize(1180, 840);
     setMinimumSize(980, 720);
 
-    auto* central = new QWidget(this);
+    auto *central = new QWidget(this);
     central->setObjectName("CentralPage");
-    auto* root = new QVBoxLayout(central);
+    auto *root = new QVBoxLayout(central);
     root->setContentsMargins(0, 0, 0, 0);
     root->setSpacing(0);
 
     // 顶部栏：标题 + 双界面分段导航（「场地预约」/「当前预约」）+ 搜索 + 信用徽章 + 账号切换
-    auto* topBar = new QFrame(central);
+    auto *topBar = new QFrame(central);
     topBar->setObjectName("TopBar");
-    auto* topLayout = new QHBoxLayout(topBar);
+    auto *topLayout = new QHBoxLayout(topBar);
     topLayout->setContentsMargins(24, 14, 24, 14);
     topLayout->setSpacing(14);
 
-    auto* titleBox = new QVBoxLayout();
+    auto *titleBox = new QVBoxLayout();
     titleBox->setSpacing(2);
-    auto* titleLabel = new QLabel("公共资源预约与信用管控", topBar);
+    auto *titleLabel = new QLabel("公共资源预约与信用管控", topBar);
     titleLabel->setObjectName("AppTitle");
-    auto* subLabel = new QLabel("预约选座与核销管控分离", topBar);
+    auto *subLabel = new QLabel("预约选座与核销管控分离", topBar);
     subLabel->setObjectName("AppSubTitle");
     titleBox->addWidget(titleLabel);
     titleBox->addWidget(subLabel);
@@ -51,13 +51,14 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     m_navWrap = new QWidget(topBar);
     m_navWrap->setObjectName("NavWrap");
     m_navWrap->setAttribute(Qt::WA_StyledBackground, true);
-    m_navWrap->setStyleSheet("#NavWrap { background:#F4F5F7; border:1px solid #E3E6EC; border-radius:10px; }");
+    m_navWrap->setStyleSheet(
+        "#NavWrap { background:#F4F5F7; border:1px solid #E3E6EC; border-radius:10px; }");
     m_navWrap->installEventFilter(this);
 
     m_navIndicator = new QWidget(m_navWrap);
     m_navIndicator->setStyleSheet("background:#0E1420; border:none; border-radius:7px;");
 
-    auto* navLayout = new QHBoxLayout(m_navWrap);
+    auto *navLayout = new QHBoxLayout(m_navWrap);
     navLayout->setContentsMargins(4, 4, 4, 4);
     navLayout->setSpacing(4);
 
@@ -66,19 +67,17 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
 
     const QStringList tabs = {"场地预约", "当前预约"};
     for (int i = 0; i < tabs.size(); ++i) {
-        auto* btn = new QPushButton(tabs[i], m_navWrap);
+        auto *btn = new QPushButton(tabs[i], m_navWrap);
         btn->setCheckable(true);
         btn->setChecked(i == 0);
         btn->setCursor(Qt::PointingHandCursor);
-        btn->setStyleSheet(
-            "QPushButton { background:transparent; border:none; padding:6px 16px; font-weight:500; color:#4B5563; }"
-            "QPushButton:checked { color:#FFFFFF; font-weight:600; }"
-            "QPushButton:hover:!checked { color:#0E1420; }");
+        btn->setStyleSheet("QPushButton { background:transparent; border:none; padding:6px 16px; "
+                           "font-weight:500; color:#4B5563; }"
+                           "QPushButton:checked { color:#FFFFFF; font-weight:600; }"
+                           "QPushButton:hover:!checked { color:#0E1420; }");
         m_navGroup->addButton(btn, i);
         m_navButtons.append(btn);
-        connect(btn, &QPushButton::clicked, this, [this, i]() {
-            switchPage(i, true);
-        });
+        connect(btn, &QPushButton::clicked, this, [this, i]() { switchPage(i, true); });
         navLayout->addWidget(btn);
     }
     m_navIndicator->lower();
@@ -90,10 +89,10 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     m_creditMiniPill = new QWidget(topBar);
     m_creditMiniPill->setObjectName("CreditMiniPill");
     m_creditMiniPill->setAttribute(Qt::WA_StyledBackground, true);
-    auto* pillLayout = new QHBoxLayout(m_creditMiniPill);
+    auto *pillLayout = new QHBoxLayout(m_creditMiniPill);
     pillLayout->setContentsMargins(10, 4, 10, 4);
     pillLayout->setSpacing(4);
-    auto* pillPrefix = new QLabel("信用", m_creditMiniPill);
+    auto *pillPrefix = new QLabel("信用", m_creditMiniPill);
     pillPrefix->setStyleSheet("font-size:12px; font-weight:600; color:inherit;");
     m_topCreditRoller = new RollingNumberWidget(m_creditMiniPill);
     m_topCreditRoller->setStyleConfig(12, QFont::DemiBold, QColor("#059669"), true);
@@ -120,7 +119,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     m_stack->addWidget(m_seatMap);
     m_stack->addWidget(m_creditPanel);
 
-    auto* bodyWrap = new QVBoxLayout();
+    auto *bodyWrap = new QVBoxLayout();
     bodyWrap->setContentsMargins(24, 16, 24, 22);
     bodyWrap->addWidget(m_stack, 1);
     root->addLayout(bodyWrap, 1);
@@ -134,21 +133,21 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     connect(m_seatMap, &SeatMapWidget::bookingRequested, this, &MainWindow::handleBooking);
     connect(m_creditPanel, &CreditPanel::checkinClicked, this, &MainWindow::handleCheckin);
     connect(m_creditPanel, &CreditPanel::completeClicked, this, &MainWindow::handleComplete);
-    connect(m_creditPanel, &CreditPanel::simulateTimeoutClicked, this, &MainWindow::handleSimulateTimeout);
-    connect(m_creditPanel, &CreditPanel::backToBookingClicked, this, [this]() {
-        switchPage(0, true);
-    });
+    connect(m_creditPanel, &CreditPanel::simulateTimeoutClicked, this,
+            &MainWindow::handleSimulateTimeout);
+    connect(m_creditPanel, &CreditPanel::backToBookingClicked, this,
+            [this]() { switchPage(0, true); });
 
     switchUser(0);
 }
 
-int MainWindow::currentPageIndex() const {
-    return m_currentPage;
-}
+int MainWindow::currentPageIndex() const { return m_currentPage; }
 
 void MainWindow::switchPage(int index, bool animate) {
-    if (index < 0 || index >= m_stack->count()) return;
-    if (index == m_currentPage) return;
+    if (index < 0 || index >= m_stack->count())
+        return;
+    if (index == m_currentPage)
+        return;
 
     const int dir = (index > m_currentPage) ? 1 : -1;
     m_currentPage = index;
@@ -158,20 +157,20 @@ void MainWindow::switchPage(int index, bool animate) {
 
     m_stack->setCurrentIndex(index);
     if (animate) {
-        QWidget* page = m_stack->currentWidget();
-        auto* eff = UiMotion::ensureOpacity(page, 0.0);
+        QWidget *page = m_stack->currentWidget();
+        auto *eff = UiMotion::ensureOpacity(page, 0.0);
         eff->setOpacity(0.0);
         const QPoint target = page->pos();
         const QPoint start = target + QPoint(28 * dir, 0);
 
-        auto* group = new QParallelAnimationGroup(page);
-        auto* fade = new QPropertyAnimation(eff, "opacity", group);
+        auto *group = new QParallelAnimationGroup(page);
+        auto *fade = new QPropertyAnimation(eff, "opacity", group);
         fade->setDuration(300);
         fade->setStartValue(0.0);
         fade->setEndValue(1.0);
         fade->setEasingCurve(QEasingCurve::OutExpo);
 
-        auto* slide = new QPropertyAnimation(page, "pos", group);
+        auto *slide = new QPropertyAnimation(page, "pos", group);
         slide->setDuration(320);
         slide->setStartValue(start);
         slide->setEndValue(target);
@@ -179,35 +178,38 @@ void MainWindow::switchPage(int index, bool animate) {
 
         group->addAnimation(fade);
         group->addAnimation(slide);
-        connect(group, &QAbstractAnimation::finished, page, [page]() {
-            page->setGraphicsEffect(nullptr);
-        });
+        connect(group, &QAbstractAnimation::finished, page,
+                [page]() { page->setGraphicsEffect(nullptr); });
         group->start(QAbstractAnimation::DeleteWhenStopped);
     }
 }
 
-void MainWindow::showEvent(QShowEvent* event) {
+void MainWindow::showEvent(QShowEvent *event) {
     QMainWindow::showEvent(event);
-    if (m_entrancePlayed) return;
+    if (m_entrancePlayed)
+        return;
     m_entrancePlayed = true;
 
     QTimer::singleShot(60, this, [this]() {
-        UiMotion::revealPanel(findChild<QWidget*>("SlotCard"), 0, false);
-        UiMotion::revealPanel(findChild<QWidget*>("SeatCard"), 75, false);
+        UiMotion::revealPanel(findChild<QWidget *>("SlotCard"), 0, false);
+        UiMotion::revealPanel(findChild<QWidget *>("SeatCard"), 75, false);
     });
 }
 
-bool MainWindow::eventFilter(QObject* watched, QEvent* event) {
-    if (watched == m_navWrap && (event->type() == QEvent::Resize || event->type() == QEvent::Show)) {
+bool MainWindow::eventFilter(QObject *watched, QEvent *event) {
+    if (watched == m_navWrap &&
+        (event->type() == QEvent::Resize || event->type() == QEvent::Show)) {
         QTimer::singleShot(0, this, [this]() { moveNavIndicator(m_currentPage, false); });
     }
     return QMainWindow::eventFilter(watched, event);
 }
 
 void MainWindow::moveNavIndicator(int index, bool animate) {
-    if (!m_navIndicator || index < 0 || index >= m_navButtons.size()) return;
+    if (!m_navIndicator || index < 0 || index >= m_navButtons.size())
+        return;
     const QRect target = m_navButtons[index]->geometry();
-    if (!target.isValid()) return;
+    if (!target.isValid())
+        return;
 
     if (m_navAnim) {
         m_navAnim->stop();
@@ -284,8 +286,9 @@ void MainWindow::initDemoData() {
         },
     };
 
-    for (const auto& u : m_users) {
-        m_userCombo->addItem(QString("%1 · %2 (%3分)").arg(u.identityNo, u.name).arg(u.creditScore));
+    for (const auto &u : m_users) {
+        m_userCombo->addItem(
+            QString("%1 · %2 (%3分)").arg(u.identityNo, u.name).arg(u.creditScore));
     }
 }
 
@@ -311,25 +314,28 @@ void MainWindow::updateTopBarCreditPill() {
 }
 
 void MainWindow::switchUser(int index) {
-    if (index < 0 || index >= m_users.size()) return;
+    if (index < 0 || index >= m_users.size())
+        return;
     m_currentUserIndex = index;
-    const auto& u = m_users[index];
+    const auto &u = m_users[index];
     m_creditPanel->setUserCredit(u.identityNo, u.name, u.creditScore);
     m_creditPanel->setActiveReservation(u.activeRes);
     m_creditPanel->setLedger(u.ledger);
     updateTopBarCreditPill();
 }
 
-void MainWindow::handleBooking(const QString& resourceCode, const QString& timeRange) {
-    auto& u = m_users[m_currentUserIndex];
+void MainWindow::handleBooking(const QString &resourceCode, const QString &timeRange) {
+    auto &u = m_users[m_currentUserIndex];
     if (u.creditScore < 60) {
-        QMessageBox::warning(this, "信用分不足",
-                             QString("当前信用分 %1（低于 60 分阈值），禁止发起预约。").arg(u.creditScore));
+        QMessageBox::warning(
+            this, "信用分不足",
+            QString("当前信用分 %1（低于 60 分阈值），禁止发起预约。").arg(u.creditScore));
         return;
     }
     if (!u.activeRes.reservationNo.isEmpty() &&
         (u.activeRes.state == "RESERVED" || u.activeRes.state == "IN_USE")) {
-        QMessageBox::information(this, "已有进行中预约", "请先在「当前预约」界面完成核销或处理当前预约单。");
+        QMessageBox::information(this, "已有进行中预约",
+                                 "请先在「当前预约」界面完成核销或处理当前预约单。");
         switchPage(1, true);
         return;
     }
@@ -342,24 +348,28 @@ void MainWindow::handleBooking(const QString& resourceCode, const QString& timeR
 }
 
 void MainWindow::handleCheckin() {
-    auto& u = m_users[m_currentUserIndex];
-    if (u.activeRes.state != "RESERVED") return;
+    auto &u = m_users[m_currentUserIndex];
+    if (u.activeRes.state != "RESERVED")
+        return;
     u.activeRes.state = "IN_USE";
     m_creditPanel->setActiveReservation(u.activeRes);
 }
 
 void MainWindow::handleComplete() {
-    auto& u = m_users[m_currentUserIndex];
-    if (u.activeRes.state != "IN_USE") return;
+    auto &u = m_users[m_currentUserIndex];
+    if (u.activeRes.state != "IN_USE")
+        return;
     u.activeRes.state = "COMPLETED";
     bool addedLedger = false;
     if (u.creditScore < 100) {
         const int delta = qMin(2, 100 - u.creditScore);
         u.creditScore += delta;
-        u.ledger.prepend({QDateTime::currentDateTime().toString("MM-dd hh:mm"), delta, u.creditScore, "按时签到并完成履约"});
+        u.ledger.prepend({QDateTime::currentDateTime().toString("MM-dd hh:mm"), delta,
+                          u.creditScore, "按时签到并完成履约"});
         addedLedger = true;
-        m_userCombo->setItemText(m_currentUserIndex,
-                                 QString("%1 · %2 (%3分)").arg(u.identityNo, u.name).arg(u.creditScore));
+        m_userCombo->setItemText(
+            m_currentUserIndex,
+            QString("%1 · %2 (%3分)").arg(u.identityNo, u.name).arg(u.creditScore));
     }
     m_creditPanel->setUserCredit(u.identityNo, u.name, u.creditScore);
     m_creditPanel->setActiveReservation(u.activeRes);
@@ -368,17 +378,19 @@ void MainWindow::handleComplete() {
 }
 
 void MainWindow::handleSimulateTimeout() {
-    auto& u = m_users[m_currentUserIndex];
-    if (u.activeRes.state != "RESERVED") return;
+    auto &u = m_users[m_currentUserIndex];
+    if (u.activeRes.state != "RESERVED")
+        return;
     const int penalty = 15;
     u.creditScore = qMax(0, u.creditScore - penalty);
     u.activeRes.state = "VIOLATED";
     if (!u.activeRes.resourceCode.isEmpty()) {
         m_seatMap->setResourceState(u.activeRes.resourceCode, "available");
     }
-    u.ledger.prepend({QDateTime::currentDateTime().toString("MM-dd hh:mm"), -penalty, u.creditScore, "超时未签到自动释放并扣分"});
-    m_userCombo->setItemText(m_currentUserIndex,
-                             QString("%1 · %2 (%3分)").arg(u.identityNo, u.name).arg(u.creditScore));
+    u.ledger.prepend({QDateTime::currentDateTime().toString("MM-dd hh:mm"), -penalty, u.creditScore,
+                      "超时未签到自动释放并扣分"});
+    m_userCombo->setItemText(
+        m_currentUserIndex, QString("%1 · %2 (%3分)").arg(u.identityNo, u.name).arg(u.creditScore));
     m_creditPanel->setUserCredit(u.identityNo, u.name, u.creditScore);
     m_creditPanel->setActiveReservation(u.activeRes);
     m_creditPanel->setLedger(u.ledger, true);
